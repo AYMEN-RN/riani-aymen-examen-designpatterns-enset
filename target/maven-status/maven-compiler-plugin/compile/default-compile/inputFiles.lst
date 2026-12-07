@@ -1,4 +1,3 @@
-C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\app\MainApplication.java
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\aspect\AspectProxyFactory.java
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\aspect\ExpeditionService.java
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\aspect\ExpeditionServiceImpl.java
@@ -8,6 +7,7 @@ C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpattern
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\builder\ExpeditionBuilder.java
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\builder\OptionTroncon.java
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\factory\TronconFactory.java
+C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\MainApplication.java
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\model\Colis.java
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\model\Expedition.java
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\model\LogistiqueException.java
@@ -30,3 +30,4 @@ C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpattern
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\state\EtatExpedition.java
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\state\EtatLivree.java
 C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\state\EtatPreparation.java
+C:\Users\Aymen\Desktop\GLSID\S5\desighn patters\riani-aymen-examen-designpatterns-enset\src\main\java\com\logistique\ui\LogistiqueFxApp.java
