@@ -31,9 +31,10 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
-import javafx.scene.control.Separator;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TitledPane;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -89,22 +90,20 @@ public class LogistiqueFxApp extends Application {
                 new ExpeditionServiceImpl(), ExpeditionService.class);
 
         BorderPane root = new BorderPane();
-        root.setStyle("-fx-background-color: #f1f5f9;");
+        root.setStyle("-fx-background-color: #ECEFF1;");
         root.setTop(creerEntete());
-        root.setCenter(creerCentre());
-        root.setRight(creerPanneauActions());
+        root.setCenter(creerContenu());
         root.setBottom(creerConsole());
 
-        Scene scene = new Scene(root, 1180, 800);
-        stage.setTitle("Suivi Logistique - Design Patterns (Java 21 / JavaFX)");
+        Scene scene = new Scene(root, 1120, 760);
+        stage.setTitle("Système de Suivi des Expéditions - Logistique");
         stage.setScene(scene);
         stage.show();
 
         roleBox.getSelectionModel().select("AGENT");
         refresh();
-        log("Application démarrée. Expédition " + expedition.getId() + " chargée.");
-        log("Sélectionnez un tronçon puis ajoutez des options décorées.");
-        log("Les actions 'Expédier' et 'Confirmer Livraison' exigent le rôle AGENT.");
+        log("Application démarrée.");
+        log("Expédition " + expedition.getId() + " chargée.");
     }
 
     @Override
@@ -113,24 +112,23 @@ public class LogistiqueFxApp extends Application {
     }
 
     private HBox creerEntete() {
-        Label titre = new Label("Suivi Logistique");
-        titre.setStyle("-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        Label titre = new Label("Système de Suivi des Expéditions - Logistique");
+        titre.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: white;");
 
-        Label sousTitre = new Label("Strategy • Adapter • Decorator • State • Observer • AOP");
-        sousTitre.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
-
-        VBox titreBox = new VBox(2, titre, sousTitre);
         Region espace = new Region();
         HBox.setHgrow(espace, Priority.ALWAYS);
 
+        Label utilisateurLabel = new Label("Utilisateur : utilisateur.fx");
+        utilisateurLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #ECEFF1;");
+
         Label roleLabel = new Label("Rôle :");
-        roleLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #334155;");
+        roleLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #ECEFF1;");
 
         roleBox = new ComboBox<>(FXCollections.observableArrayList("AGENT", "CLIENT"));
-        roleBox.setPrefWidth(140);
+        roleBox.setPrefWidth(120);
 
         statutConnexionLabel = new Label();
-        statutConnexionLabel.setStyle("-fx-font-weight: bold;");
+        statutConnexionLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #ECEFF1;");
 
         roleBox.valueProperty().addListener((observable, ancien, nouveau) -> {
             if (nouveau != null) {
@@ -140,37 +138,53 @@ public class LogistiqueFxApp extends Application {
             }
         });
 
-        HBox entete = new HBox(12, titreBox, espace, roleLabel, roleBox, statutConnexionLabel);
+        HBox entete = new HBox(10, titre, espace, utilisateurLabel, roleLabel, roleBox, statutConnexionLabel);
         entete.setAlignment(Pos.CENTER_LEFT);
-        entete.setPadding(new Insets(14, 22, 14, 22));
-        entete.setStyle("-fx-background-color: white;"
-                + "-fx-border-color: transparent transparent #e2e8f0 transparent;"
-                + "-fx-border-width: 0 0 1 0;");
+        entete.setPadding(new Insets(12, 16, 12, 16));
+        entete.setStyle("-fx-background-color: #1A365D;");
         return entete;
     }
 
-    private VBox creerCentre() {
-        VBox centre = new VBox(14);
-        centre.setPadding(new Insets(18, 8, 18, 18));
+    private HBox creerContenu() {
+        VBox colonneGauche = new VBox(12);
+        HBox.setHgrow(colonneGauche, Priority.ALWAYS);
 
-        VBox carteInfos = new VBox(14);
-        carteInfos.setPadding(new Insets(18));
-        carteInfos.setStyle(styleCarte());
+        TitledPane panneauItineraire = creerPanneauItineraire();
+        VBox.setVgrow(panneauItineraire, Priority.ALWAYS);
 
-        Label titre = new Label("Expédition en cours");
-        titre.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        colonneGauche.getChildren().addAll(
+                creerPanneauColis(),
+                panneauItineraire,
+                creerPanneauTotal());
+
+        VBox colonneDroite = new VBox();
+        colonneDroite.setPrefWidth(300);
+        colonneDroite.setMinWidth(300);
+        colonneDroite.getChildren().add(creerPanneauActions());
+
+        HBox contenu = new HBox(12, colonneGauche, colonneDroite);
+        contenu.setPadding(new Insets(12));
+        return contenu;
+    }
+
+    private TitledPane creerPanneauColis() {
+        GridPane grille = new GridPane();
+        grille.setHgap(18);
+        grille.setVgap(9);
+        grille.setPadding(new Insets(12));
+
+        Label libelleReference = libelleChamp("Référence :");
+        Label libellePoids = libelleChamp("Poids :");
+        Label libelleEtat = libelleChamp("État courant :");
+        Label libelleTarif = libelleChamp("Politique tarifaire :");
 
         referenceLabel = new Label();
-        referenceLabel.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        referenceLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #263238;");
 
         poidsLabel = new Label();
-        poidsLabel.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        poidsLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #263238;");
 
         badgeLabel = new Label();
-
-        VBox blocReference = new VBox(4, libelleSecondaire("Référence colis"), referenceLabel);
-        VBox blocPoids = new VBox(4, libelleSecondaire("Poids"), poidsLabel);
-        VBox blocStatut = new VBox(4, libelleSecondaire("Statut courant"), badgeLabel);
 
         tarifBox = new ComboBox<>(FXCollections.observableArrayList(
                 "Standard", "Express", "Legacy (Adapter)"));
@@ -178,116 +192,78 @@ public class LogistiqueFxApp extends Application {
         tarifBox.getSelectionModel().select("Standard");
         tarifBox.valueProperty().addListener((observable, ancien, nouveau) -> appliquerPolitique(nouveau));
 
-        VBox blocTarif = new VBox(4, libelleSecondaire("Politique tarifaire"), tarifBox);
+        grille.add(libelleReference, 0, 0);
+        grille.add(referenceLabel, 1, 0);
+        grille.add(libellePoids, 0, 1);
+        grille.add(poidsLabel, 1, 1);
+        grille.add(libelleEtat, 0, 2);
+        grille.add(badgeLabel, 1, 2);
+        grille.add(libelleTarif, 0, 3);
+        grille.add(tarifBox, 1, 3);
 
-        HBox infos = new HBox(36, blocReference, blocPoids, blocStatut, blocTarif);
-        infos.setAlignment(Pos.CENTER_LEFT);
-
-        carteInfos.getChildren().addAll(titre, new Separator(), infos);
-
-        VBox carteTroncons = new VBox(10);
-        carteTroncons.setPadding(new Insets(18));
-        carteTroncons.setStyle(styleCarte());
-        VBox.setVgrow(carteTroncons, Priority.ALWAYS);
-
-        Label titreTroncons = new Label("Tronçons de l'itinéraire");
-        titreTroncons.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
-
-        Label aideTroncons = new Label(
-                "Chaque tronçon affiche sa politique, ses options décorées et son coût unitaire.");
-        aideTroncons.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
-
-        tronconsView = new ListView<>();
-        tronconsView.setFixedCellSize(66);
-        tronconsView.setPrefHeight(210);
-        tronconsView.setPlaceholder(new Label("Aucun tronçon dans l'itinéraire"));
-        tronconsView.setCellFactory(liste -> new TronconCell());
-        VBox.setVgrow(tronconsView, Priority.ALWAYS);
-
-        carteTroncons.getChildren().addAll(titreTroncons, aideTroncons, tronconsView);
-
-        HBox carteTotal = new HBox(12);
-        carteTotal.setAlignment(Pos.CENTER_LEFT);
-        carteTotal.setPadding(new Insets(16, 18, 16, 18));
-        carteTotal.setStyle(styleCarte());
-
-        Label libelleTotal = new Label("Coût total estimé");
-        libelleTotal.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #334155;");
-
-        Label mentionTotal = new Label("Recalculé en temps réel pour le poids du colis");
-        mentionTotal.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
-
-        VBox totalTexte = new VBox(2, libelleTotal, mentionTotal);
-        Region espace = new Region();
-        HBox.setHgrow(espace, Priority.ALWAYS);
-
-        totalLabel = new Label("0.00 DH");
-        totalLabel.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #0f766e;");
-
-        carteTotal.getChildren().addAll(totalTexte, espace, totalLabel);
-
-        centre.getChildren().addAll(carteInfos, carteTroncons, carteTotal);
-        return centre;
+        TitledPane panneau = new TitledPane("Informations du colis", grille);
+        panneau.setCollapsible(false);
+        panneau.setStyle(stylePanneau());
+        return panneau;
     }
 
-    private VBox creerPanneauActions() {
-        VBox panneau = new VBox(10);
-        panneau.setPadding(new Insets(18));
-        panneau.setPrefWidth(320);
-        panneau.setStyle(styleCarte());
+    private TitledPane creerPanneauItineraire() {
+        tronconsView = new ListView<>();
+        tronconsView.setFixedCellSize(56);
+        tronconsView.setPrefHeight(230);
+        tronconsView.setPlaceholder(new Label("Aucun tronçon dans l'itinéraire"));
+        tronconsView.setCellFactory(liste -> new TronconCell());
 
-        Label titre = new Label("Actions");
-        titre.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
+        TitledPane panneau = new TitledPane("Itinéraire", tronconsView);
+        panneau.setCollapsible(false);
+        panneau.setMaxHeight(Double.MAX_VALUE);
+        panneau.setStyle(stylePanneau());
+        return panneau;
+    }
 
-        Label hintOptions = new Label("Sélectionnez un tronçon dans la liste, puis ajoutez une option.");
-        hintOptions.setWrapText(true);
-        hintOptions.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
+    private HBox creerPanneauTotal() {
+        Label libelle = new Label("Coût total estimé :");
+        libelle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #263238;");
 
-        optionSuiviButton = creerBouton("Ajouter Option Suivi (+3 DH)", "#0f766e");
+        totalLabel = new Label("0.00 DH");
+        totalLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1A365D;");
+
+        HBox panneau = new HBox(10, libelle, totalLabel);
+        panneau.setAlignment(Pos.CENTER_LEFT);
+        panneau.setPadding(new Insets(12));
+        panneau.setStyle(stylePanneau());
+        return panneau;
+    }
+
+    private TitledPane creerPanneauActions() {
+        optionSuiviButton = creerBoutonSecondaire("Ajouter Suivi Renforcé (+3 DH)");
         optionSuiviButton.setOnAction(evenement ->
                 appliquerOption(OptionTroncon.SUIVI_RENFORCE, "Suivi renforcé (+3 DH)"));
 
-        optionManutentionButton = creerBouton("Ajouter Option Manutention (+7 DH)", "#b45309");
+        optionManutentionButton = creerBoutonSecondaire("Ajouter Manutention Spéciale (+7 DH)");
         optionManutentionButton.setOnAction(evenement ->
                 appliquerOption(OptionTroncon.MANUTENTION_SPECIALE, "Manutention spéciale (+7 DH)"));
 
-        expedierButton = creerBouton("Expédier", "#2563eb");
+        expedierButton = creerBoutonPrincipal("Expédier l'expédition");
         expedierButton.setOnAction(evenement -> executerActionSecurisee(
                 () -> expeditionService.expedierColis(expedition),
                 "Expédition lancée par l'AGENT."));
 
-        confirmerButton = creerBouton("Confirmer Livraison", "#16a34a");
+        confirmerButton = creerBoutonPrincipal("Confirmer la livraison");
         confirmerButton.setOnAction(evenement -> executerActionSecurisee(
                 () -> expeditionService.confirmerLivraisonColis(expedition),
                 "Livraison confirmée par l'AGENT."));
 
-        Label noteSecurite = new Label(
-                "Sécurité RBAC : les deux dernières actions sont annotées "
-                        + "@SecuredOperation(role = \"AGENT\") et interceptées par un Dynamic Proxy. "
-                        + "En cas de refus, l'expédition reste inchangée.");
-        noteSecurite.setWrapText(true);
-        noteSecurite.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
-
-        Label noteState = new Label(
-                "Les options ne sont modifiables qu'à l'état Préparation. "
-                        + "L'itinéraire est figé en transit et définitif une fois livré.");
-        noteState.setWrapText(true);
-        noteState.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
-
-        panneau.getChildren().addAll(
-                titre,
-                new Separator(),
-                hintOptions,
+        VBox boite = new VBox(8,
                 optionSuiviButton,
                 optionManutentionButton,
-                new Separator(),
                 expedierButton,
-                confirmerButton,
-                new Separator(),
-                noteSecurite,
-                noteState);
+                confirmerButton);
+        boite.setPadding(new Insets(12));
 
-        BorderPane.setMargin(panneau, new Insets(18, 18, 18, 0));
+        TitledPane panneau = new TitledPane("Actions", boite);
+        panneau.setCollapsible(false);
+        panneau.setStyle(stylePanneau());
         return panneau;
     }
 
@@ -295,15 +271,15 @@ public class LogistiqueFxApp extends Application {
         console = new TextArea();
         console.setEditable(false);
         console.setWrapText(false);
-        console.setPrefHeight(190);
-        console.setStyle("-fx-font-family: Consolas; -fx-font-size: 12px;"
-                + "-fx-control-inner-background: #f8fafc; -fx-text-fill: #0f172a;");
+        console.setPrefHeight(165);
+        console.setStyle("-fx-font-family: 'Courier New'; -fx-font-size: 12px;"
+                + "-fx-control-inner-background: white; -fx-border-color: #B0BEC5;");
 
-        Label titre = new Label("Console d'événements et notifications Observer");
-        titre.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #334155;");
+        Label titre = new Label("Journal des événements / Observateur");
+        titre.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #263238;");
 
         VBox conteneur = new VBox(6, titre, console);
-        conteneur.setPadding(new Insets(0, 18, 18, 18));
+        conteneur.setPadding(new Insets(0, 12, 12, 12));
         return conteneur;
     }
 
@@ -323,8 +299,7 @@ public class LogistiqueFxApp extends Application {
     private void appliquerOption(OptionTroncon option, String libelle) {
         String etat = expedition.getEtat().getNomEtat();
         if (!ETAT_PREPARATION.equals(etat)) {
-            log("REFUS : les options ne sont modifiables qu'à l'état Préparation (état courant : "
-                    + libelleEtat(etat) + ").");
+            log("REFUS : les options ne sont modifiables qu'à l'état Préparation.");
             refresh();
             return;
         }
@@ -387,7 +362,6 @@ public class LogistiqueFxApp extends Application {
             log(messageSucces);
         } catch (SecurityAccessException exception) {
             log("ACCÈS REFUSÉ : " + exception.getMessage());
-            log("L'état de l'expédition et son itinéraire restent inchangés.");
         } catch (LogistiqueException exception) {
             log("ÉCHEC : " + exception.getMessage());
         } finally {
@@ -427,14 +401,8 @@ public class LogistiqueFxApp extends Application {
 
     private void mettreAJourConnexion() {
         String role = securityContext.getCurrentRole();
-        if (role == null) {
-            statutConnexionLabel.setText("Non connecté");
-            statutConnexionLabel.setStyle("-fx-text-fill: #b91c1c; -fx-font-weight: bold;");
-        } else {
-            statutConnexionLabel.setText(
-                    "Connecté : " + securityContext.getCurrentUser() + " (" + role + ")");
-            statutConnexionLabel.setStyle("-fx-text-fill: #166534; -fx-font-weight: bold;");
-        }
+        statutConnexionLabel.setText(
+                role == null ? "Non connecté" : "Connecté (" + role + ")");
     }
 
     private void configurerJournalisationAspect() {
@@ -502,36 +470,57 @@ public class LogistiqueFxApp extends Application {
     }
 
     private static String styleBadge(String etat) {
-        String commun = "-fx-background-radius: 999; -fx-padding: 4 12;"
-                + "-fx-font-weight: bold; -fx-font-size: 12px;";
+        String base = "-fx-padding: 2 8; -fx-background-radius: 2; -fx-border-radius: 2;"
+                + "-fx-font-size: 11px; -fx-font-weight: bold;";
         return switch (etat) {
-            case ETAT_PREPARATION -> commun
-                    + "-fx-background-color: #fef3c7; -fx-text-fill: #92400e;";
-            case ETAT_EN_TRANSIT -> commun
-                    + "-fx-background-color: #dbeafe; -fx-text-fill: #1d4ed8;";
-            case ETAT_LIVREE -> commun
-                    + "-fx-background-color: #dcfce7; -fx-text-fill: #166534;";
-            default -> commun + "-fx-background-color: #e2e8f0; -fx-text-fill: #334155;";
+            case ETAT_PREPARATION -> base
+                    + "-fx-background-color: #FFF3E0; -fx-text-fill: #E65100; -fx-border-color: #FFB74D;";
+            case ETAT_EN_TRANSIT -> base
+                    + "-fx-background-color: #E3F2FD; -fx-text-fill: #1565C0; -fx-border-color: #64B5F6;";
+            case ETAT_LIVREE -> base
+                    + "-fx-background-color: #E8F5E9; -fx-text-fill: #2E7D32; -fx-border-color: #81C784;";
+            default -> base
+                    + "-fx-background-color: #ECEFF1; -fx-text-fill: #263238; -fx-border-color: #B0BEC5;";
         };
     }
 
-    private static String styleCarte() {
-        return "-fx-background-color: white; -fx-background-radius: 14;"
-                + "-fx-effect: dropshadow(gaussian, rgba(15,23,42,0.10), 16, 0, 0, 4);";
+    private static String stylePanneau() {
+        return "-fx-background-color: white; -fx-border-color: #B0BEC5;"
+                + "-fx-border-radius: 3; -fx-background-radius: 3;";
     }
 
-    private static Label libelleSecondaire(String texte) {
+    private static Label libelleChamp(String texte) {
         Label label = new Label(texte);
-        label.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
+        label.setStyle("-fx-font-size: 12px; -fx-text-fill: #546E7A;");
         return label;
     }
 
-    private static Button creerBouton(String texte, String couleur) {
+    private static Button creerBoutonPrincipal(String texte) {
         Button bouton = new Button(texte);
         bouton.setMaxWidth(Double.MAX_VALUE);
-        bouton.setStyle("-fx-background-color: " + couleur + "; -fx-text-fill: white;"
-                + "-fx-font-weight: bold; -fx-background-radius: 8; -fx-padding: 10 14;");
+        bouton.setStyle("-fx-background-color: #1A365D; -fx-text-fill: white;"
+                + "-fx-font-size: 12px; -fx-font-weight: bold;"
+                + "-fx-background-radius: 3; -fx-padding: 8 12;");
         return bouton;
+    }
+
+    private static Button creerBoutonSecondaire(String texte) {
+        Button bouton = new Button(texte);
+        bouton.setMaxWidth(Double.MAX_VALUE);
+        bouton.setStyle("-fx-background-color: white; -fx-text-fill: #1A365D;"
+                + "-fx-border-color: #1A365D; -fx-border-radius: 3;"
+                + "-fx-font-size: 12px; -fx-background-radius: 3; -fx-padding: 8 12;");
+        return bouton;
+    }
+
+    private static String nomPolitique(PolitiqueTarifaire politique) {
+        if (politique instanceof TarifExpress) {
+            return "Express";
+        }
+        if (politique instanceof CalculateurAdapter) {
+            return "Legacy";
+        }
+        return "Standard";
     }
 
     private final class ConsoleObserver implements ExpeditionObserver {
@@ -547,7 +536,7 @@ public class LogistiqueFxApp extends Application {
             Objects.requireNonNull(expedition, "L'expédition ne peut pas être null");
             appendConsole("[" + LocalTime.now().format(HEURE) + "] " + prefixe
                     + " Expédition " + expedition.getId()
-                    + " → " + libelleEtat(expedition.getEtat().getNomEtat())
+                    + " : " + libelleEtat(expedition.getEtat().getNomEtat())
                     + " | " + message);
         }
     }
@@ -556,12 +545,12 @@ public class LogistiqueFxApp extends Application {
 
         private final Label titre = new Label();
         private final Label details = new Label();
-        private final VBox boite = new VBox(4, titre, details);
+        private final VBox boite = new VBox(3, titre, details);
 
         private TronconCell() {
-            boite.setPadding(new Insets(8, 12, 8, 12));
-            titre.setStyle("-fx-font-weight: bold; -fx-text-fill: #0f172a;");
-            details.setStyle("-fx-font-size: 12px; -fx-text-fill: #475569;");
+            boite.setPadding(new Insets(6, 10, 6, 10));
+            titre.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #263238;");
+            details.setStyle("-fx-font-size: 11px; -fx-text-fill: #546E7A;");
         }
 
         @Override
@@ -575,15 +564,15 @@ public class LogistiqueFxApp extends Application {
             titre.setText(item.getDepart().nom() + " → " + item.getArrivee().nom());
 
             List<String> options = optionsParTroncon.getOrDefault(item, List.of());
-            String texteOptions = options.isEmpty() ? "Sans option" : String.join(", ", options);
+            String texteOptions = options.isEmpty() ? "" : " | " + String.join(", ", options);
             double cout = item.calculerCout(expedition.getColis().poids());
 
             details.setText(String.format(Locale.US,
-                    "%.1f km • %s • %s • Coût : %.2f DH",
+                    "%.1f km | %s | %.2f DH%s",
                     item.getDistance(),
-                    item.getPolitiqueTarifaire().getClass().getSimpleName(),
-                    texteOptions,
-                    cout));
+                    nomPolitique(item.getPolitiqueTarifaire()),
+                    cout,
+                    texteOptions));
             setGraphic(boite);
         }
     }
