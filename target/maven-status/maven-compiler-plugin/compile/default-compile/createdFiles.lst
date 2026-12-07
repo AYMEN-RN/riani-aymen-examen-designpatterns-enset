@@ -13,6 +13,7 @@ com\logistique\observer\TableauDeBord.class
 com\logistique\state\EtatPreparation.class
 com\logistique\ui\LogistiqueFxApp$TronconCell.class
 com\logistique\ui\LogistiqueFxApp.class
+com\logistique\ui\FxLauncher.class
 com\logistique\model\troncon\TronconBase.class
 com\logistique\model\troncon\Troncon.class
 com\logistique\pricing\TarifExpress.class
